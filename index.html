@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0b0d">
+<title>AIRLIFT EXTERNAL</title>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<style>
+:root{
+  --bg:#090a0c;
+  --surface:#121418;
+  --surface2:#181b21;
+  --border:#252932;
+  --accent:#ffffff;
+  --gold:#f5e3b3;
+  --red:#ff334b;
+  --green:#24e57b;
+  --cyan:#00e5ff;
+  --text:#f5f6f8;
+  --muted:#8a92a0;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  min-height:100vh;
+}
+.hidden{display:none!important}
+button{font-family:inherit;cursor:pointer}
+
+/* HEADER */
+.topbar{
+  position:sticky;top:0;z-index:20;
+  background:rgba(9,10,12,.95);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border);
+  padding:14px 16px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.topbar-left{display:flex;align-items:center;gap:8px}
+.topbar-title{font-size:17px;font-weight:900;letter-spacing:1.5px;color:#fff}
+.topbar-badge{
+  font-size:10px;font-weight:800;padding:3px 8px;border-radius:6px;
+  background:rgba(36,229,123,.14);color:var(--green);border:1px solid rgba(36,229,123,.35);
+}
+
+/* CONTAINERS */
+.wrap{width:min(480px,92%);margin:16px auto 40px}
+.login-wrap{width:min(420px,92%);margin:48px auto}
+
+/* CARDS */
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:16px;
+  margin-bottom:14px;
+}
+.sec-head{
+  font-size:11px;font-weight:800;letter-spacing:1.2px;
+  color:var(--muted);text-transform:uppercase;margin:18px 0 10px 2px;
+}
+
+/* INPUTS & BUTTONS */
+.input-box{margin:10px 0}
+.input-box input{
+  width:100%;padding:14px 15px;border-radius:11px;
+  background:var(--surface2);border:1px solid var(--border);
+  color:#fff;font-size:14px;font-weight:600;outline:none;
+}
+.input-box input:focus{border-color:var(--gold)}
+
+.btn-gold{
+  width:100%;padding:14px;border-radius:11px;border:0;
+  background:var(--gold);color:#14110a;
+  font-size:13px;font-weight:900;letter-spacing:1px;text-transform:uppercase;
+}
+.btn-green{
+  width:100%;padding:13px;border-radius:11px;border:0;
+  background:var(--green);color:#041a0d;
+  font-size:13px;font-weight:900;letter-spacing:.8px;text-transform:uppercase;
+}
+.btn-red{
+  width:100%;padding:13px;border-radius:11px;border:0;
+  background:var(--red);color:#fff;
+  font-size:12px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;
+}
+.btn-dark{
+  width:100%;padding:12px;border-radius:10px;
+  background:var(--surface2);border:1px solid var(--border);
+  color:#fff;font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;
+}
+.btn-gold:active,.btn-red:active,.btn-dark:active,.btn-green:active,.toggle-row:active{
+  transform:scale(.98);
+}
+
+/* LOGIN HERO */
+.brand-hero{text-align:center;margin-bottom:26px}
+.brand-chip{
+  display:inline-block;padding:4px 12px;border-radius:20px;
+  background:rgba(245,227,179,.1);border:1px solid rgba(245,227,179,.3);
+  color:var(--gold);font-size:10px;font-weight:800;letter-spacing:2px;margin-bottom:10px;
+}
+.brand-hero h1{margin:0;font-size:28px;font-weight:900;letter-spacing:2px;color:#fff}
+.brand-hero p{margin:6px 0 0;font-size:13px;color:var(--muted)}
+
+/* SIMPLE TOGGLE BUTTON ROWS */
+.toggle-row{
+  width:100%;text-align:left;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:15px 16px;
+  margin-bottom:10px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  transition:.18s;
+}
+.toggle-row.active{border-color:rgba(245,227,179,.65);background:#15181f}
+.t-title{
+  font-size:14px;font-weight:800;letter-spacing:.6px;color:#fff;
+  display:flex;align-items:center;gap:8px;
+}
+.t-status{
+  font-size:10px;font-weight:800;padding:2px 7px;border-radius:5px;
+  background:rgba(255,255,255,.07);color:var(--muted);letter-spacing:.6px;
+}
+.toggle-row.active .t-status{
+  background:rgba(36,229,123,.15);color:var(--green);
+}
+
+.switch{
+  width:46px;height:26px;border-radius:26px;background:#232730;
+  border:1px solid #343a46;position:relative;flex-shrink:0;transition:.2s;
+}
+.switch::after{
+  content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;
+  border-radius:50%;background:#7c8594;transition:.2s;
+}
+.toggle-row.active .switch{background:var(--gold);border-color:var(--gold)}
+.toggle-row.active .switch::after{transform:translateX(20px);background:#12100a}
+
+/* GRIDS & ADMIN */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pill-box{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;padding:10px;text-align:center;
+}
+.pill-box b{display:block;font-size:14px;color:var(--gold);font-weight:900}
+.pill-box span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+
+.keyrow{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:12px;padding:12px;margin:9px 0;overflow-wrap:anywhere;
+}
+.badge{padding:3px 8px;border-radius:6px;font-size:10px;font-weight:800}
+.b-avail{background:#192836;color:#66d9ff}
+.b-active{background:#133322;color:var(--green)}
+.b-revoked{background:#38161d;color:var(--red)}
+.b-expired{background:#332814;color:var(--gold)}
+.btn-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.btn-row button{flex:1 1 auto;padding:8px 10px;font-size:11px;border-radius:8px;border:0;font-weight:800}
+
+/* TOAST */
+#toast{
+  position:fixed;top:68px;left:50%;transform:translateX(-50%);
+  background:#181c24;border:1px solid var(--gold);color:#fff;
+  padding:10px 18px;border-radius:10px;z-index:70;display:none;
+  font-size:12px;font-weight:800;box-shadow:0 10px 30px #000a;
+}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- 1. LOGIN SCREEN -->
+<section id="loginScreen" class="login-wrap">
+  <div class="brand-hero">
+    <div class="brand-chip">VIP ACCESS · V4.0</div>
+    <h1>AIRLIFT EXTERNAL</h1>
+    <p>Enter your VIP Key to unlock the panel.</p>
+  </div>
+
+  <div class="card">
+    <div style="font-size:11px;font-weight:800;color:var(--muted);letter-spacing:1px;margin-bottom:4px">VIP ACCESS KEY</div>
+    <div class="input-box">
+      <input id="loginInput" type="text" placeholder="Enter VIP Key (e.g. AIRLIFT-7D-XXXX)" autocomplete="off">
+    </div>
+    <button type="button" class="btn-gold" id="loginBtn">LOG IN</button>
+    <p id="loginMessage" style="font-size:12px;margin:10px 0 0;text-align:center;font-weight:700"></p>
+  </div>
+
+  <div style="text-align:center;margin-top:20px">
+    <button type="button" class="btn-green" id="buyWaBtn">💬 BUY VIP KEY ON WHATSAPP</button>
+  </div>
+  <div style="text-align:center;margin-top:26px;font-size:11px;color:#555d6b;font-weight:700">
+    POWERED BY AIRLIFT EXTERNAL · 2026
+  </div>
+</section>
+
+<!-- 2. ADMIN PANEL -->
+<section id="adminScreen" class="hidden">
+  <div class="topbar">
+    <div class="topbar-left">
+      <span class="topbar-title">AIRLIFT ADMIN</span>
+      <span class="topbar-badge">LIVE</span>
+    </div>
+    <button type="button" class="btn-red" id="adminLogoutBtn" style="width:auto;padding:7px 12px;font-size:11px">LOG OUT</button>
+  </div>
+
+  <div class="wrap">
+    <div class="grid-2" style="margin-bottom:14px">
+      <div class="pill-box"><b id="totalKeys">0</b><span>Total Keys</span></div>
+      <div class="pill-box"><b id="activeKeys" style="color:var(--green)">0</b><span>Active / Online</span></div>
+      <div class="pill-box"><b id="claimedKeys" style="color:var(--cyan)">0</b><span>Device Locked</span></div>
+      <div class="pill-box"><b id="revokedKeys" style="color:var(--red)">0</b><span>Stopped</span></div>
+    </div>
+
+    <div class="sec-head">GENERATE VIP KEYS</div>
+    <div class="card">
+      <div class="grid-3">
+        <button type="button" class="btn-gold" id="gen3Btn">+ 3 DAYS</button>
+        <button type="button" class="btn-gold" id="gen7Btn">+ 7 DAYS</button>
+        <button type="button" class="btn-gold" id="gen30Btn">+ 30 DAYS</button>
+      </div>
+      <div class="grid-2" style="margin-top:8px">
+        <input type="number" id="customDays" min="1" max="365" value="14" style="padding:11px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);color:#fff;font-weight:700">
+        <button type="button" class="btn-dark" id="genCustomBtn">CUSTOM DAYS</button>
+      </div>
+      <div id="newKeyBox" class="hidden" style="margin-top:12px;padding:12px;border-radius:10px;background:#0e1013;border:1px solid var(--gold)"></div>
+    </div>
+
+    <div class="grid-2">
+      <button type="button" class="btn-dark" id="refreshBtn">↻ REFRESH</button>
+      <button type="button" class="btn-gold" id="previewVipBtn">OPEN PANEL</button>
+    </div>
+
+    <div class="sec-head">ALL KEYS</div>
+    <div id="keyList"><p style="font-size:12px;color:var(--muted)">Loading keys...</p></div>
+  </div>
+</section>
+
+<!-- 3. SIMPLE CUSTOMER PANEL (BUTTONS ONLY) -->
+<section id="appScreen" class="hidden">
+  <div class="topbar">
+    <div class="topbar-left">
+      <span class="topbar-title">AIRLIFT EXTERNAL</span>
+      <span class="topbar-badge" id="vipStatusBadge">VIP</span>
+    </div>
+    <span style="font-size:11px;font-weight:800;color:var(--gold)" id="timeRemaining">--</span>
+  </div>
+
+  <div class="wrap">
+    <div class="sec-head">PANEL FEATURES</div>
+    <div id="buttonList"></div>
+
+    <div style="margin-top:18px;display:flex;flex-direction:column;gap:8px">
+      <button type="button" class="btn-gold" id="applyBtn">APPLY & OPEN FREE FIRE</button>
+      <button type="button" class="btn-dark hidden" id="backAdminBtn">← BACK TO ADMIN</button>
+      <button type="button" class="btn-red" id="custLogoutBtn">LOG OUT</button>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+  const store = {
+    get(k){ try{ return window.localStorage.getItem(k); }catch(e){ return null; } },
+    set(k,v){ try{ window.localStorage.setItem(k,v); }catch(e){} },
+    del(k){ try{ window.localStorage.removeItem(k); }catch(e){} }
+  };
+
+  let db = null;
+  try{
+    if(window.firebase){
+      const firebaseConfig = {
+        apiKey: "AIzaSyB1Y2WiDdjYXPB4Z-yKNzitcKeG7SHhEaM",
+        authDomain: "rayanx-panel.firebaseapp.com",
+        databaseURL: "https://rayanx-panel-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "rayanx-panel",
+        storageBucket: "rayanx-panel.firebasestorage.app",
+        messagingSenderId: "386592667599",
+        appId: "1:386592667599:web:6479ed64c8a930139684ba",
+        measurementId: "G-ZKPQ5EQT0N"
+      };
+      if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      db = firebase.database();
+    }
+  }catch(e){
+    db = null;
+  }
+
+  const ADMIN_PASS = "AIRLIFT#7749";
+  const DB_KEYS = "xmas_licenses";
+  const DB_CLAIMS = "xmas_claims";
+
+  let isAdminMode = false;
+  let currentKey = null;
+  let heartbeatTimer = null;
+  let licenseRef = null;
+  let claimRef = null;
+
+  const $ = id => document.getElementById(id);
+  const show = id => { const el = $(id); if(el) el.classList.remove("hidden"); };
+  const hide = id => { const el = $(id); if(el) el.classList.add("hidden"); };
+
+  function toast(msg){
+    const el = $("toast");
+    if(!el) return;
+    el.textContent = msg;
+    el.style.display = "block";
+    clearTimeout(window._t);
+    window._t = setTimeout(() => { el.style.display = "none"; }, 2200);
+  }
+
+  function setMsg(text, isErr){
+    const el = $("loginMessage");
+    if(!el) return;
+    el.textContent = text;
+    el.style.color = isErr ? "var(--red)" : "var(--green)";
+  }
+
+  function getDeviceId(){
+    let id = store.get("airlift_dev_id");
+    if(!id){
+      id = "DEV-" + Math.random().toString(36).substring(2,8).toUpperCase() + "-" + Date.now().toString(36).toUpperCase();
+      store.set("airlift_dev_id", id);
+    }
+    return id;
+  }
+
+  function getDeviceDetails(){
+    const ua = navigator.userAgent || "Unknown";
+    let phone = "Mobile Device";
+    if(/iPhone/i.test(ua)) phone = "Apple iPhone (iOS)";
+    else if(/iPad/i.test(ua)) phone = "Apple iPad (iPadOS)";
+    else if(/Android/i.test(ua)){
+      const m = ua.match(/Android\s[\d.]+;\s([^;)]+)/i);
+      phone = m && m[1] ? "Android (" + m[1].trim() + ")" : "Android Mobile";
+    }
+    return { id: getDeviceId(), phone, screen: window.screen.width + "x" + window.screen.height, ua };
+  }
+
+  function randomCode(len){
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let out = "";
+    for(let i=0;i<len;i++) out += chars.charAt(Math.floor(Math.random() * chars.length));
+    return out;
+  }
+
+  /* BUTTONS LIST (TOGGLES ONLY) */
+  const PANEL_BUTTONS = [
+    "AIM",
+    "AIM CHEST",
+    "AIM LAG",
+    "AIM POINT",
+    "ENEMY LOCATION",
+    "MOCO MARK",
+    "120 FPS UNLOCK",
+    "TOUCH BOOST",
+    "LAG FIX",
+    "OPTIMIZATION"
+  ];
+
+  function buildButtons(){
+    const box = $("buttonList");
+    box.innerHTML = "";
+    PANEL_BUTTONS.forEach(name => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "toggle-row";
+      btn.innerHTML =
+        '<div class="t-title">' + name + ' <span class="t-status">OFF</span></div>' +
+        '<div class="switch"></div>';
+      btn.onclick = () => {
+        btn.classList.toggle("active");
+        const on = btn.classList.contains("active");
+        btn.querySelector(".t-status").textContent = on ? "ON" : "OFF";
+        toast(name + (on ? " ON" : " OFF"));
+      };
+      box.appendChild(btn);
+    });
+  }
+
+  /* LOGIN */
+  async function handleLogin(){
+    const val = $("loginInput").value.trim();
+    if(!val){ setMsg("Please enter your VIP Key.", true); return; }
+
+    if(val === ADMIN_PASS){
+      isAdminMode = true;
+      store.set("airlift_admin_session", "1");
+      $("loginInput").value = "";
+      setMsg("", false);
+      openAdminPanel();
+      return;
+    }
+
+    if(!db){
+      setMsg("Connection error. Check your internet.", true);
+      return;
+    }
+
+    const key = val.toUpperCase();
+    $("loginBtn").disabled = true;
+    setMsg("Verifying VIP Key...", false);
+
+    try{
+      const licSnap = await db.ref(DB_KEYS + "/" + key).once("value");
+      if(!licSnap.exists()) throw new Error("Invalid VIP Key.");
+      const lic = licSnap.val();
+      if(lic.revoked) throw new Error("This VIP Key was stopped by Admin.");
+
+      const now = Date.now();
+      const dev = getDeviceDetails();
+      const cRef = db.ref(DB_CLAIMS + "/" + key);
+      const cSnap = await cRef.once("value");
+      let claim = cSnap.val();
+
+      if(!claim){
+        claim = {
+          deviceId: dev.id, phone: dev.phone, screen: dev.screen, ua: dev.ua,
+          claimedAt: now, expiresAt: now + (Number(lic.days) * 86400000), lastSeen: now
+        };
+        await cRef.set(claim);
+      } else {
+        if(claim.deviceId !== dev.id) throw new Error("KEY LOCKED to another device (" + (claim.phone || "Locked") + ").");
+        await cRef.update({ lastSeen: now, phone: dev.phone, screen: dev.screen });
+      }
+
+      if(now >= Number(claim.expiresAt)) throw new Error("This VIP Key has expired.");
+
+      currentKey = key;
+      isAdminMode = false;
+      store.set("airlift_saved_key", key);
+      setMsg("", false);
+      openApp(claim);
+    } catch(err){
+      setMsg(err.message || "Network error.", true);
+    } finally {
+      $("loginBtn").disabled = false;
+    }
+  }
+
+  /* ADMIN */
+  function openAdminPanel(){
+    stopMonitoring();
+    hide("loginScreen");
+    hide("appScreen");
+    show("adminScreen");
+    loadAdminKeys();
+  }
+
+  async function createKey(days){
+    if(!db){ toast("Cloud offline."); return; }
+    days = Number(days);
+    if(!days || days < 1 || days > 365){ toast("Enter 1 - 365 days."); return; }
+    const key = "AIRLIFT-" + days + "D-" + randomCode(6);
+    await db.ref(DB_KEYS + "/" + key).set({ days, createdAt: Date.now(), revoked: false });
+    const box = $("newKeyBox");
+    box.innerHTML = "<div style='font-size:11px;color:var(--green);font-weight:800'>✅ NEW " + days + "-DAY KEY:</div>" +
+      "<div style='font-size:17px;color:var(--gold);font-weight:900;margin:5px 0'>" + key + "</div>" +
+      "<button type='button' class='btn-gold' id='copyNewBtn' style='padding:9px;font-size:12px'>COPY KEY</button>";
+    show("newKeyBox");
+    $("copyNewBtn").onclick = () => copyText(key);
+    toast(days + "-Day Key Created!");
+    loadAdminKeys();
+  }
+
+  async function loadAdminKeys(){
+    if(!db){ $("keyList").innerHTML = "<p style='font-size:12px;color:var(--muted)'>Cloud offline.</p>"; return; }
+    const [licSnap, claimSnap] = await Promise.all([
+      db.ref(DB_KEYS).once("value"),
+      db.ref(DB_CLAIMS).once("value")
+    ]);
+    const licenses = licSnap.val() || {};
+    const claims = claimSnap.val() || {};
+    const keys = Object.keys(licenses);
+    const now = Date.now();
+    let active = 0, locked = 0, revoked = 0;
+
+    keys.forEach(k => {
+      const l = licenses[k], c = claims[k];
+      if(l.revoked) revoked++;
+      else if(c && now < Number(c.expiresAt)) active++;
+      if(c) locked++;
+    });
+
+    $("totalKeys").textContent = keys.length;
+    $("activeKeys").textContent = active;
+    $("claimedKeys").textContent = locked;
+    $("revokedKeys").textContent = revoked;
+
+    const list = $("keyList");
+    list.innerHTML = keys.length ? "" : "<p style='font-size:12px;color:var(--muted)'>No keys yet.</p>";
+    keys.sort((a,b) => (licenses[b].createdAt || 0) - (licenses[a].createdAt || 0));
+
+    keys.forEach(k => {
+      const l = licenses[k], c = claims[k];
+      const exp = c && now >= Number(c.expiresAt);
+      const on = c && !exp && !l.revoked && (now - Number(c.lastSeen || 0) < 90000);
+      let bCls = "b-avail", bTxt = "UNUSED (" + l.days + "D)";
+      if(l.revoked){ bCls = "b-revoked"; bTxt = "STOPPED"; }
+      else if(exp){ bCls = "b-expired"; bTxt = "EXPIRED"; }
+      else if(c){ bCls = "b-active"; bTxt = on ? "ONLINE (" + l.days + "D)" : "LOCKED (" + l.days + "D)"; }
+
+      let rem = "Starts on 1st login (" + l.days + " Days)";
+      if(c){
+        const ms = Math.max(0, Number(c.expiresAt) - now);
+        rem = ms > 0 ? Math.floor(ms/86400000) + "d " + Math.floor((ms%86400000)/3600000) + "h left" : "Expired";
+      }
+
+      const row = document.createElement("div");
+      row.className = "keyrow";
+      row.innerHTML =
+        "<div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:6px'>" +
+          "<b style='color:var(--gold);font-size:14px'>" + k + "</b>" +
+          "<span class='badge " + bCls + "'>" + bTxt + "</span>" +
+        "</div>" +
+        "<div style='font-size:11px;color:var(--muted);line-height:1.5'>" +
+          (c ? "📱 " + (c.phone || "Phone") + "<br>⏳ " + rem : "⏳ " + rem) +
+        "</div>" +
+        "<div class='btn-row'>" +
+          "<button type='button' style='background:var(--gold);color:#12100a' class='b-cp'>COPY</button>" +
+          "<button type='button' style='background:#252a34;color:#fff' class='b-tg'>" + (l.revoked ? "ENABLE" : "STOP") + "</button>" +
+          "<button type='button' style='background:#1f3142;color:#66d9ff' class='b-rs'>RESET</button>" +
+          "<button type='button' style='background:var(--red);color:#fff' class='b-dl'>DEL</button>" +
+        "</div>";
+
+      row.querySelector(".b-cp").onclick = () => copyText(k);
+      row.querySelector(".b-tg").onclick = async () => {
+        await db.ref(DB_KEYS + "/" + k + "/revoked").set(!l.revoked);
+        toast(l.revoked ? "Key Enabled" : "Key Stopped");
+        loadAdminKeys();
+      };
+      row.querySelector(".b-rs").onclick = async () => {
+        if(!confirm("Reset device lock for " + k + "?")) return;
+        await db.ref(DB_CLAIMS + "/" + k).remove();
+        toast("Device Lock Reset");
+        loadAdminKeys();
+      };
+      row.querySelector(".b-dl").onclick = async () => {
+        if(!confirm("Delete " + k + "?")) return;
+        await Promise.all([db.ref(DB_KEYS + "/" + k).remove(), db.ref(DB_CLAIMS + "/" + k).remove()]);
+        toast("Deleted");
+        loadAdminKeys();
+      };
+      list.appendChild(row);
+    });
+  }
+
+  /* OPEN APP */
+  function openApp(claim){
+    hide("loginScreen");
+    hide("adminScreen");
+    show("appScreen");
+
+    if(isAdminMode){
+      $("vipStatusBadge").textContent = "ADMIN";
+      $("timeRemaining").textContent = "UNLIMITED";
+      show("backAdminBtn");
+    } else {
+      $("vipStatusBadge").textContent = "VIP ACTIVE";
+      hide("backAdminBtn");
+      startCustomerMonitoring(claim);
+    }
+
+    buildButtons();
+  }
+
+  function startCustomerMonitoring(initialClaim){
+    stopMonitoring();
+    if(!db || !currentKey) return;
+    updateCountdown(initialClaim.expiresAt);
+    const myDevId = getDeviceId();
+    licenseRef = db.ref(DB_KEYS + "/" + currentKey);
+    claimRef = db.ref(DB_CLAIMS + "/" + currentKey);
+
+    licenseRef.on("value", snap => {
+      const v = snap.val();
+      if(!v || v.revoked){ alert("VIP access stopped by Admin."); logoutAll(); }
+    });
+
+    claimRef.on("value", snap => {
+      const v = snap.val();
+      if(!v || v.deviceId !== myDevId){ alert("Device lock reset by Admin."); logoutAll(); return; }
+      updateCountdown(v.expiresAt);
+      if(Date.now() >= Number(v.expiresAt)){ alert("VIP Key expired."); logoutAll(); }
+    });
+
+    heartbeatTimer = setInterval(() => {
+      if(claimRef) claimRef.update({ lastSeen: Date.now() }).catch(()=>{});
+    }, 30000);
+  }
+
+  function stopMonitoring(){
+    if(heartbeatTimer){ clearInterval(heartbeatTimer); heartbeatTimer = null; }
+    if(licenseRef){ licenseRef.off(); licenseRef = null; }
+    if(claimRef){ claimRef.off(); claimRef = null; }
+  }
+
+  function updateCountdown(exp){
+    const ms = Number(exp) - Date.now();
+    if(ms <= 0){ $("timeRemaining").textContent = "EXPIRED"; return; }
+    $("timeRemaining").textContent = Math.floor(ms/86400000) + "d " + Math.floor((ms%86400000)/3600000) + "h";
+  }
+
+  function copyText(txt){
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(txt).then(() => toast("✅ Copied!")).catch(() => fallbackCopy(txt));
+    } else fallbackCopy(txt);
+  }
+  function fallbackCopy(txt){
+    const ta = document.createElement("textarea");
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove(); toast("✅ Copied!");
+  }
+
+  function logoutAll(){
+    stopMonitoring();
+    isAdminMode = false; currentKey = null;
+    store.del("airlift_admin_session");
+    store.del("airlift_saved_key");
+    hide("adminScreen"); hide("appScreen"); show("loginScreen");
+    $("loginInput").value = ""; setMsg("", false);
+  }
+
+  /* BUTTON EVENTS */
+  $("loginBtn").onclick = handleLogin;
+  $("loginInput").onkeydown = e => { if(e.key === "Enter") handleLogin(); };
+  $("buyWaBtn").onclick = () => window.open("https://wa.me/94766667855?text=Hi,%20I%20want%20to%20buy%20AIRLIFT%20EXTERNAL%20VIP%20Key", "_blank");
+
+  $("gen3Btn").onclick = () => createKey(3);
+  $("gen7Btn").onclick = () => createKey(7);
+  $("gen30Btn").onclick = () => createKey(30);
+  $("genCustomBtn").onclick = () => createKey($("customDays").value);
+  $("refreshBtn").onclick = loadAdminKeys;
+  $("previewVipBtn").onclick = () => openApp({});
+  $("adminLogoutBtn").onclick = logoutAll;
+
+  $("applyBtn").onclick = () => {
+    toast("✅ Applied! Open Free Fire Now");
+    if(/Android/i.test(navigator.userAgent || "")){
+      setTimeout(() => { window.location.href = "intent://#Intent;package=com.dts.freefireth;end"; }, 500);
+    }
+  };
+  $("backAdminBtn").onclick = openAdminPanel;
+  $("custLogoutBtn").onclick = logoutAll;
+
+  if(store.get("airlift_admin_session") === "1"){
+    isAdminMode = true; openAdminPanel();
+  } else if(store.get("airlift_saved_key")){
+    $("loginInput").value = store.get("airlift_saved_key");
+    handleLogin();
+  }
+})();
+</script>
+</body>
+</html>
